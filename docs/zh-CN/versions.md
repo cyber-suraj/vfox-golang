@@ -16,7 +16,7 @@ Available versions:
  ...
 ```
 
-`(stable)` 标记 go.dev 在下载页上展示的两个受支持系列各自的最新版本。其余版本来自 go.dev 的历史版本列表，没有标注。这个列表里也有候选版本和 beta 版本（`1.27rc3`、`1.5beta2`）。
+`(stable)` 标记 go.dev 在下载页上展示的两个受支持系列各自的最新版本。其余版本来自 go.dev 当前的非稳定版本及历史版本列表，没有标注，其中包括候选版本和 beta 版本（`1.27rc3`、`1.5beta2`）。
 
 vfox 会把这个列表缓存 12 小时（`vfox config --list` 里的 `cache.availableHookDuration`），文件是 `~/.vfox` 下的 `plugin/golang/.available.cache`，所以最近几个小时发布的版本可能还不在里面。`vfox install` 自己去问 go.dev，所以照样能找到。删除这个文件，`vfox search` 就会重新去问。
 
