@@ -142,6 +142,41 @@ case("Available lists the current releases first, noted stable, and then the arc
     assert(requested[1] == JSON_URL and requested[2] == PAGE_URL and #requested == 2, table.concat(requested, ", "))
 end)
 
+-- A reduced copy of the shape of go.dev on 2026-12-26. Its page places
+-- the current RC outside #archive; stable files use toggleVisible.
+case("Available and PreInstall include an unstable release without changing latest", function()
+    setup("linux", "amd64")
+    local unstable = [[
+<h2 id="unstable">Unstable version</h2>
+<div class="toggle" id="go1.28rc1">
+<table class="downloadtable"><tbody>
+<tr><td>go1.28rc1.linux-amd64.tar.gz</td><td>Archive</td><td>Linux</td><td>x86-64</td><td>72MB</td>
+<td>5c92e3a1f302de11de60a77b8ce7947f5ac9af3b9b42902b105ea480ccc62665</td></tr>
+</tbody></table>
+</div>
+<div class="toggle" id="unrelated">
+<table class="downloadtable"><tbody>
+<tr><td>unrelated.tar.gz</td><td>Archive</td><td>Linux</td><td>x86-64</td><td>1MB</td><td>unused</td></tr>
+</tbody></table>
+</div>
+]]
+    local page = answers[PAGE_URL].body:gsub(
+        '<div class="toggle" id="archive">',
+        unstable .. '<div class="toggle" id="archive">',
+        1
+    )
+    answers[PAGE_URL].body = page
+    local listed = plugin:Available({})
+    assert(#listed == 6, "expected the unstable release exactly once, got " .. #listed .. " releases")
+    assert(listed[1].version == "1.27.3" and listed[1].note == "stable")
+    local rc = plugin:PreInstall({ version = "1.28rc1" })
+    assert(rc.version == "1.28rc1" and rc.url == "https://go.dev/dl/go1.28rc1.linux-amd64.tar.gz")
+    assert(rc.sha256 == "5c92e3a1f302de11de60a77b8ce7947f5ac9af3b9b42902b105ea480ccc62665")
+    assert(plugin:PreInstall({ version = "latest" }).version == "1.27.3")
+    platform("windows", "arm64")
+    assert(#plugin:Available({}) == 5, "must not list the Linux-only release on Windows ARM64")
+end)
+
 case("Available lists the releases of the platform, and only those with an archive", function()
     -- freebsd has none in the fixtures, and neither does a CPU of which go.dev has no archive.
     setup("freebsd", "amd64")
