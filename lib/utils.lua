@@ -92,10 +92,11 @@ function getReleases(mirror)
     end
     local type = getOsTypeAndArch()
     local doc = html.parse(fetch(GOLANG_URL))
-    local listDoc = doc:find("div#archive")
-    listDoc:find(".toggle"):each(function(i, selection)
+    -- Stable releases are already provided by JSON and use toggleVisible.
+    -- The current unstable release and older releases use toggle, including outside #archive.
+    doc:find("div.toggle"):each(function(i, selection)
         local versionStr = selection:attr("id")
-        if versionStr ~= nil then
+        if versionStr ~= nil and versionStr:match("^go%d") then
             selection:find("table.downloadtable tbody tr"):each(function(ti, ts)
                 local td = ts:find("td")
                 local filename = td:eq(0):text()
