@@ -194,3 +194,11 @@ end
 assert(hintsByMatch["mise"] and hintsByMatch["mise"]:find("vfox link", 1, true), "mise hint missing")
 assert(hintsByMatch["asdf"], "asdf hint missing")
 assert(hintsByMatch["homebrew"], "homebrew hint missing")
+
+-- The advice must use complete commands even when several Go versions are installed.
+assert(
+    hintsByMatch["mise"]:find("mise uninstall --all go", 1, true),
+    "mise hint needs an explicit all-versions command"
+)
+assert(hintsByMatch["asdf"]:find("asdf uninstall golang <version>", 1, true), "asdf uninstall needs a version")
+assert(hintsByMatch["/usr/local/bin"]:find("vfox link golang@<version> <path>", 1, true), "link needs the SDK name")
